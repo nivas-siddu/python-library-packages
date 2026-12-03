@@ -11,7 +11,7 @@ members = ["packages/*"]
 # Values stamped into every new package by scripts/new_package.py.
 [tool.scaffold]
 author = "Nivas Potharaju"
-repo_url = "https://github.com/YOUR_GITHUB_USERNAME/python-library-packages"
+repo_url = "https://github.com/nivas-siddu/python-library-packages"
 
 [dependency-groups]
 dev = [

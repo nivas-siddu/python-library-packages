@@ -32,10 +32,10 @@ dependencies = []
 [project.optional-dependencies]
 
 [project.urls]
-Homepage = "https://github.com/YOUR_GITHUB_USERNAME/python-library-packages/tree/main/packages/pyutils-kit"
-Repository = "https://github.com/YOUR_GITHUB_USERNAME/python-library-packages"
-Issues = "https://github.com/YOUR_GITHUB_USERNAME/python-library-packages/issues"
-Changelog = "https://github.com/YOUR_GITHUB_USERNAME/python-library-packages/blob/main/packages/pyutils-kit/CHANGELOG.md"
+Homepage = "https://github.com/nivas-siddu/python-library-packages/tree/main/packages/pyutils-kit"
+Repository = "https://github.com/nivas-siddu/python-library-packages"
+Issues = "https://github.com/nivas-siddu/python-library-packages/issues"
+Changelog = "https://github.com/nivas-siddu/python-library-packages/blob/main/packages/pyutils-kit/CHANGELOG.md"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/pyutils_kit"]
