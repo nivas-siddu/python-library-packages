@@ -1,0 +1,48 @@
+# pyutils-kit
+
+Small, dependency-free utilities for strings, files, dates and collections.
+
+## Installation
+
+```bash
+pip install pyutils-kit
+```
+
+## Quickstart
+
+```python
+import pyutils_kit
+
+print(pyutils_kit.__version__)
+```
+
+## Scope
+
+**Does:**
+
+- _TODO: list what this library is responsible for._
+
+**Deliberately does not:**
+
+- _TODO: list what is out of scope. This is the most important section for
+  keeping the package small and focused._
+
+## API
+
+| Name | Description |
+| ---- | ----------- |
+| `PyutilsKitError` | Base class for every error this library raises. |
+
+## Development
+
+This package lives in a monorepo. From the repository root:
+
+```bash
+make install                       # set up the workspace
+make test                          # run all tests with coverage
+make verify PKG=pyutils-kit      # build the wheel and test it in a clean env
+```
+
+## License
+
+MIT

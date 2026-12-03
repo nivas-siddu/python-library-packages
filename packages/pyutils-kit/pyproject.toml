@@ -1,0 +1,41 @@
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[project]
+name = "pyutils-kit"
+version = "0.1.0"
+description = "Small, dependency-free utilities for strings, files, dates and collections."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Nivas Potharaju" }]
+keywords = []
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Typing :: Typed",
+]
+# Keep the core install dependency-free. Put heavy integrations
+# (numpy, pandas, ...) in [project.optional-dependencies].
+dependencies = []
+
+[project.optional-dependencies]
+
+[project.urls]
+Homepage = "https://github.com/YOUR_GITHUB_USERNAME/python-library-packages/tree/main/packages/pyutils-kit"
+Repository = "https://github.com/YOUR_GITHUB_USERNAME/python-library-packages"
+Issues = "https://github.com/YOUR_GITHUB_USERNAME/python-library-packages/issues"
+Changelog = "https://github.com/YOUR_GITHUB_USERNAME/python-library-packages/blob/main/packages/pyutils-kit/CHANGELOG.md"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/pyutils_kit"]

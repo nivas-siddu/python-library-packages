@@ -1,0 +1,94 @@
+# Workspace root. This is NOT a publishable package: it only holds shared
+# tooling configuration. Every library lives in packages/<name>/ with its own
+# pyproject.toml, version, changelog and PyPI release.
+
+[tool.uv]
+package = false
+
+[tool.uv.workspace]
+members = ["packages/*"]
+
+# Values stamped into every new package by scripts/new_package.py.
+[tool.scaffold]
+author = "Nivas Potharaju"
+repo_url = "https://github.com/YOUR_GITHUB_USERNAME/python-library-packages"
+
+[dependency-groups]
+dev = [
+    "build>=1.2",
+    "mypy>=1.13",
+    "pytest>=8.3",
+    "pytest-cov>=6.0",
+    "ruff>=0.8",
+    "twine>=6.0",
+]
+
+# --- Ruff (lint + format) ----------------------------------------------------
+# Packages inherit this config: ruff skips any pyproject.toml without a
+# [tool.ruff] table and keeps walking up to this one.
+[tool.ruff]
+line-length = 88
+target-version = "py311"
+src = ["packages/*/src", "scripts"]
+# Templates contain {{placeholders}} and are not valid Python until rendered.
+extend-exclude = ["templates"]
+
+[tool.ruff.lint]
+select = [
+    "E", "W",   # pycodestyle
+    "F",        # pyflakes
+    "I",        # isort
+    "B",        # bugbear
+    "UP",       # pyupgrade
+    "SIM",      # simplify
+    "N",        # pep8-naming
+    "A",        # builtins / stdlib shadowing
+    "C4",       # comprehensions
+    "PT",       # pytest style
+    "RUF",      # ruff-specific
+    "D",        # docstrings (public API must be documented)
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["D"]
+"tests/**" = ["D"]
+"**/examples/**" = ["D"]
+
+[tool.ruff.format]
+docstring-code-format = true
+
+# --- Mypy ----------------------------------------------------------------------
+[tool.mypy]
+python_version = "3.11"
+strict = true
+warn_unreachable = true
+files = ["packages/*/src", "scripts"]
+
+# --- Pytest ------------------------------------------------------------------
+[tool.pytest.ini_options]
+testpaths = ["packages", "tests"]
+pythonpath = ["scripts"]
+# importlib mode lets several packages each have tests/test_models.py
+# without module-name collisions.
+addopts = ["--import-mode=importlib", "--strict-markers", "--strict-config", "-ra"]
+xfail_strict = true
+
+# --- Coverage ------------------------------------------------------------------
+[tool.coverage.run]
+branch = true
+source = ["packages", "scripts"]
+omit = ["*/tests/*", "*/examples/*"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+fail_under = 90
+exclude_also = [
+    "if TYPE_CHECKING:",
+    "raise NotImplementedError",
+    "@overload",
+    "if __name__ == .__main__.:",
+]

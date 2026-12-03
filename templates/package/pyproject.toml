@@ -1,0 +1,41 @@
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[project]
+name = "{{dist_name}}"
+version = "0.1.0"
+description = "{{description}}"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "{{author}}" }]
+keywords = []
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Typing :: Typed",
+]
+# Keep the core install dependency-free. Put heavy integrations
+# (numpy, pandas, ...) in [project.optional-dependencies].
+dependencies = []
+
+[project.optional-dependencies]
+
+[project.urls]
+Homepage = "{{repo_url}}/tree/main/packages/{{dist_name}}"
+Repository = "{{repo_url}}"
+Issues = "{{repo_url}}/issues"
+Changelog = "{{repo_url}}/blob/main/packages/{{dist_name}}/CHANGELOG.md"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/{{import_name}}"]

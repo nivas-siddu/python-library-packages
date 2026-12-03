@@ -1,0 +1,99 @@
+# Publishes ONE package per run, using PyPI Trusted Publishing (OIDC) — no
+# API tokens are stored anywhere.
+#
+#   TestPyPI: Actions tab -> Release -> Run workflow -> enter the package name
+#   PyPI:     git tag pyutils-kit-v0.1.0 && git push origin pyutils-kit-v0.1.0
+#
+# One-time setup per package is in docs/releasing.md.
+name: Release
+
+on:
+  push:
+    tags: ["*-v[0-9]*"]
+  workflow_dispatch:
+    inputs:
+      package:
+        description: "Package directory name under packages/ (e.g. pyutils-kit)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      package: ${{ steps.resolve.outputs.package }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v6
+
+      - name: Resolve package and version
+        id: resolve
+        env:
+          EVENT: ${{ github.event_name }}
+          TAG: ${{ github.ref_name }}
+          INPUT_PACKAGE: ${{ inputs.package }}
+        run: |
+          if [[ "$EVENT" == "push" ]]; then
+            package="${TAG%-v*}"
+            tag_version="${TAG##*-v}"
+          else
+            package="$INPUT_PACKAGE"
+            tag_version=""
+          fi
+          if [[ ! "$package" =~ ^[a-z][a-z0-9-]*$ || ! -f "packages/$package/pyproject.toml" ]]; then
+            echo "::error::unknown package '$package'"; exit 1
+          fi
+          version=$(python3 -c 'import sys, tomllib; print(tomllib.load(open(sys.argv[1], "rb"))["project"]["version"])' "packages/$package/pyproject.toml")
+          if [[ -n "$tag_version" && "$tag_version" != "$version" ]]; then
+            echo "::error::tag version $tag_version != pyproject version $version"; exit 1
+          fi
+          echo "package=$package" >> "$GITHUB_OUTPUT"
+          echo "Releasing $package $version"
+
+      - name: Verify wheel (build + clean-env tests)
+        run: scripts/verify_wheel.sh "${{ steps.resolve.outputs.package }}"
+
+      - name: Build distributions
+        run: uv build --package "${{ steps.resolve.outputs.package }}" --out-dir dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+  publish-testpypi:
+    if: github.event_name == 'workflow_dispatch'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: testpypi
+      url: https://test.pypi.org/project/${{ needs.build.outputs.package }}/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          repository-url: https://test.pypi.org/legacy/
+
+  publish-pypi:
+    if: github.event_name == 'push'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/${{ needs.build.outputs.package }}/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
