@@ -22,7 +22,7 @@ and CI enforce the first block automatically; the second needs a human.
 
 - [ ] **Scope:** the README's "Does / Deliberately does not" section is filled in
 - [ ] **Public API:** everything users need is importable from the top-level package and listed in `__all__`; everything else is `_private`
-- [ ] **Errors:** every raised exception subclasses the package's base error and the message says what to fix
+- [ ] **Errors:** bad *data* raises a subclass of the package's base error; programmer *misuse* (invalid arguments) raises built-in `ValueError`/`TypeError`; every message says what to fix
 - [ ] **Inputs:** invalid inputs fail fast with a clear error, never with a silent wrong answer
 - [ ] **Tests:** normal cases, edge cases (empty, zero, boundary, unicode), invalid input, failure paths
 - [ ] **Dependencies:** core has zero (or justified) runtime dependencies; heavy ones are `optional-dependencies` extras
@@ -33,6 +33,15 @@ and CI enforce the first block automatically; the second needs a human.
 
 ## Design rules
 
+- **Two kinds of error.** Errors caused by the *data* a caller passes in
+  (an unparseable string, a malformed file) raise a subclass of the
+  package's base error. Where a built-in error fits, the subclass inherits
+  from it too, so `except ValueError` keeps working: for example,
+  `class ConversionError(PyutilsKitError, ValueError)`. Errors caused by
+  *misusing the API* (a negative `max_length`, the wrong argument type)
+  raise plain `ValueError` or `TypeError`, as the standard library does.
+  Those are bugs to fix, not conditions to handle, so callers should not
+  need to catch them.
 - **One problem per package.** If a module would be unrelated to the
   package's one-line description, it belongs in another package.
 - **Library code never prints and never configures logging.** Use

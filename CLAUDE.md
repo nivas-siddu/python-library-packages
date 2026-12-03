@@ -29,7 +29,9 @@ make new NAME=<name> DESC="..."   # scaffold a package
 
 - Python ≥ 3.11 (3.10 reached EOL in Oct 2026). CI matrix: 3.11–3.15.
 - Zero runtime deps by default; heavy deps go in optional extras.
-- Each package has one base exception (`<Pkg>Error`) and every raised error subclasses it.
+- Each package has one base exception (`<Pkg>Error`). Bad input *data* raises a subclass of it
+  (also inheriting `ValueError` etc. where it fits); API *misuse* raises built-in `ValueError`/`TypeError`.
+  See docs/package-standards.md.
 - Library code uses `logging.getLogger(__name__)`, never `print`, and never configures handlers.
 - Packages must not import siblings unless they declare the dependency
   (`verify_wheel.sh` catches this).

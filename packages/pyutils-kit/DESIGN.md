@@ -1,0 +1,221 @@
+# pyutils-kit: design
+
+Status: **agreed for 0.1.0.** Some decisions are still open; see the end of
+this document. This file records *why* the API looks the way it does.
+README.md covers *how* to use it.
+
+## Goals
+
+- A small, dependency-free set of helpers for problems that keep recurring.
+  Each helper encodes a decision or handles edge cases that a one-line
+  inline version usually gets wrong.
+- 0.1.0 ships 13 functions, each fully typed, documented and tested.
+- Several helpers are built to be reused by later packages in this repo.
+  `to_jsonable`, `mask_secret` and `redact` are what JSON logging and config
+  display will need.
+
+## Decisions
+
+### 1. Import from the top level; modules are private
+
+Users write `from pyutils_kit import slugify`. Implementation modules are
+underscored (`_text.py`, `_sizes.py`, ...), and `__init__.py` re-exports the
+public names and lists them in `__all__`.
+
+- **Why:** once a module is public, its file layout is part of the API
+  forever. Keeping the modules private means functions can be moved between
+  files without breaking anyone. Only `__init__.py` has to stay stable.
+- **Tradeoff:** there is one flat namespace, so names must describe
+  themselves (`format_bytes`, not `format`).
+- **Precedent:** `toolz` uses a flat API. `boltons` uses public submodules
+  and is tied to its file layout.
+
+### 2. Two kinds of error
+
+| Cause | Raises | Example |
+| ----- | ------ | ------- |
+| Bad input data | `ConversionError(PyutilsKitError, ValueError)` | `to_int("abc")` |
+| API misuse | built-in `ValueError` / `TypeError` | `truncate(s, max_length=-1)` |
+
+`ConversionError` also inherits `ValueError`, so code that already catches
+`ValueError` keeps working. Misuse is a bug in the caller's code, not a
+condition to handle at runtime, so it uses the standard library's
+convention. This rule is in `docs/package-standards.md`.
+
+### 3. Don't wrap standard-library one-liners
+
+A helper has to earn its place by encoding a decision or handling edge
+cases. These were left out because the standard library already covers
+them:
+
+| Not included | Use instead |
+| ------------ | ----------- |
+| `utc_now()` | `datetime.now(UTC)` |
+| `normalize_whitespace()` | `" ".join(text.split())`. A bare `split()` already splits on all Unicode whitespace, including ` `. |
+| `dedupe()` | `list(dict.fromkeys(items))` (keeps order) |
+| file hashing | `hashlib.file_digest` (3.11+) |
+| chunking | `itertools.batched` (3.12+) |
+
+`truncate` stays. `textwrap.shorten` behaves differently: it cuts at word
+boundaries and collapses whitespace. `to_bool` stays as well, because
+`distutils.util.strtobool` was removed in Python 3.12.
+
+### 4. Don't overlap the other packages in this repo
+
+Helpers that belong to another package are left out of this one, so that
+package's scope stays whole:
+
+| Left out of pyutils-kit | Belongs to |
+| ----------------------- | ---------- |
+| environment and config helpers | `pyconfig-kit` |
+| retry and timing decorators | the retry package |
+| timers and benchmarking | `pyperf-kit` |
+
+## Layout
+
+```
+src/pyutils_kit/
+├── __init__.py          # the public API: re-exports + __all__
+├── exceptions.py        # public: PyutilsKitError, ConversionError
+├── _text.py             # slugify, truncate
+├── _sizes.py            # format_bytes, parse_bytes
+├── _dates.py            # parse_datetime, format_duration
+├── _mappings.py         # get_in, deep_merge
+├── _conversion.py       # to_bool, to_int
+├── _serialization.py    # to_jsonable
+└── _redaction.py        # mask_secret, redact
+```
+
+The tests mirror this layout: `tests/test_text.py`, `tests/test_sizes.py`,
+and so on. Don't name a module after a standard-library module. This
+includes private CPython modules: `_json.py` clashes with CPython's `_json`,
+which is why the serialization module is `_serialization.py`. Ruff's `A`
+rules enforce this.
+
+## Public API (0.1.0)
+
+```python
+# _text.py
+def slugify(text: str, *, separator: str = "-", max_length: int | None = None) -> str
+def truncate(text: str, max_length: int, *, suffix: str = "…") -> str
+
+# _sizes.py
+def format_bytes(size: int, *, binary: bool = False, precision: int = 1) -> str
+def parse_bytes(text: str) -> int
+
+# _dates.py
+def parse_datetime(value: str, *, assume_tz: tzinfo | None = None) -> datetime
+def format_duration(seconds: float) -> str
+
+# _mappings.py
+def get_in(data: Mapping[str, Any] | Sequence[Any], path: str | Sequence[str | int],
+           default: Any = None, *, sep: str = ".") -> Any
+def deep_merge(base: Mapping[str, Any], override: Mapping[str, Any]) -> dict[str, Any]
+
+# _conversion.py  (to_int uses @overload so the return type follows `default`)
+def to_bool(value: str | int | bool) -> bool
+def to_int(value: object, default: int | None | _Missing = MISSING) -> int | None
+
+# _serialization.py
+JSONValue = None | bool | int | float | str | list["JSONValue"] | dict[str, "JSONValue"]
+def to_jsonable(obj: object) -> JSONValue
+
+# _redaction.py
+DEFAULT_SENSITIVE_KEYS: frozenset[str]   # password, secret, token, api_key, authorization, ...
+def mask_secret(value: str, *, visible: int = 4, min_length: int = 16, mask: str = "…") -> str
+def redact(data: Any, *, keys: Iterable[str] = DEFAULT_SENSITIVE_KEYS,
+           replacement: str = "[REDACTED]") -> Any
+```
+
+## Contracts and required tests
+
+| Function | Contract | Must be tested |
+| -------- | -------- | -------------- |
+| `slugify` | Fold accented characters to ASCII (NFKD), lowercase, collapse each run of characters that are not letters or digits into one separator, strip separators at the ends | `"Crème Brûlée"` → `"creme-brulee"`; input that is entirely CJK gives `""` (document this); cutting at `max_length` leaves no trailing separator |
+| `truncate` | Result is at most `max_length` characters, suffix included; cuts at a character, not a word (unlike `textwrap.shorten`) | `max_length < len(suffix)` raises `ValueError`; text that already fits is returned unchanged; whitespace is kept as is |
+| `format_bytes` | `1500` → `"1.5 kB"`; with `binary=True`, `1536` → `"1.5 KiB"` | **Rounding at unit boundaries:** with `binary=True`, `1048575` gives `"1.0 MiB"`, never `"1024.0 KiB"`. `bool` is rejected with `TypeError`. A negative size raises `ValueError`. |
+| `parse_bytes` | Inverse of `format_bytes`: `"1.5 GiB"`, `"10MB"`, `"512"` → `int` | Case and whitespace are tolerated; an unknown unit raises `ConversionError`; round trip: `parse_bytes(format_bytes(n))` is close to `n` |
+| `parse_datetime` | Never returns a naive datetime (one with no timezone attached) | a trailing `Z`; input without a timezone and without `assume_tz` raises `ConversionError`; the input's offset is kept |
+| `format_duration` | `3725` → `"1h 2m 5s"`; `0.45` → `"450ms"` | `59.9996` never prints `"60s"`; zero; a negative value raises `ValueError` |
+| `get_in` | Walk nested dicts and lists: `get_in(d, "a.items.0.id")` | a list index given as a string; a missing key or out-of-range index returns `default`; keys that contain dots work via the sequence form `["a.b", "c"]` |
+| `deep_merge` | Return a new dict; nested dicts are merged; lists and all other values are replaced | neither input is mutated; a conflict between a dict and a non-dict |
+| `to_bool` | `true/false/yes/no/on/off/1/0`, case-insensitive | `"maybe"` raises `ConversionError`; the int `2` raises `ConversionError` |
+| `to_int` | Raise on bad input unless `default` is given | `default=None` works (this is why `MISSING` is a sentinel); `"1.5"` raises rather than truncating; `True` is rejected |
+| `to_jsonable` | Recursively convert to a value that `json.dumps` accepts without a custom encoder. `datetime`/`date`/`time` → ISO 8601 string. **`Decimal` → string, never float.** `UUID` and `Path` → string. `Enum` → its `.value`, converted recursively. Dataclasses → dict. `set`/`frozenset` → list sorted where possible. Tuples → list. Mapping keys must be strings. | `Decimal("0.1")` → `"0.1"`; nested dataclass holding a set holding an Enum; NaN and infinity follow the agreed policy; an unsupported type raises `ConversionError` naming the type and where in the structure it was found; a self-referencing structure raises `ConversionError` instead of `RecursionError`; the input is not mutated |
+| `mask_secret` | Keep at most `visible` characters in total (half at each end), and only when `len(value) >= min_length`; otherwise return only `mask`. Never reveal more than about a quarter of the secret. | `""`; a 1-character secret; `min_length - 1` and `min_length` (the boundary); a long API key shows only its ends; `visible=0` |
+| `redact` | Return a new structure in which the value of every key matching `keys` is replaced, at any depth, including inside lists. Keys are compared case-insensitively, with `-` and `_` treated as equal. | `{"Password": ...}` and `{"api-key": ...}` match; `{"tokenizer": ...}` does **not** match (exact match after normalization, no substring match); nested lists of dicts; non-string values are redacted too; the input is not mutated |
+
+## Patterns this package teaches
+
+- **Sentinel default** (`to_int`): a private `MISSING` object tells "no
+  default given" apart from `default=None`.
+- **`@overload`** (`to_int`): mypy sees `int` for `to_int(x)` and
+  `int | None` for `to_int(x, default=None)`.
+- **Recursive type aliases** (`JSONValue`): a type that refers to itself, and
+  type-checking recursive code against it.
+- **Type dispatch** (`to_jsonable`): either an ordered `isinstance` chain or
+  `functools.singledispatch`. Keep the dispatch private: exposing a
+  registration hook would make it public API.
+- **Cycle detection** (`to_jsonable`): track the `id()`s of containers on the
+  current path.
+- **Never mutating inputs** (`deep_merge`, `redact`, `to_jsonable`): test it
+  explicitly.
+- **Secure defaults** (`mask_secret`, `redact`): the safe behaviour needs no
+  configuration, and revealing more must be an explicit choice.
+- **Round-trip testing** (`format_bytes` with `parse_bytes`).
+
+## Out of scope
+
+- Email and URL validation. A regex gets these wrong, and proper parsers
+  belong in other libraries.
+- Timezone database handling. Use `zoneinfo`.
+- Anything that needs a third-party runtime dependency.
+- Anything listed in decision 4.
+- **Secret detection.** `redact` masks values under keys you name. It does
+  not scan free text for secrets, and the docs must not suggest that it
+  does.
+
+## Roadmap
+
+**0.2.0 candidates:**
+
+- `atomic_write(path, data)`: write to a temp file in the same directory,
+  `fsync`, then `os.replace`. This is the strongest candidate and could be
+  promoted into 0.1.0 (see the open decisions).
+- `safe_filename(name)`: strip path separators, `..`, control characters
+  and reserved Windows names such as `CON` and `NUL`; keep the extension;
+  enforce a length limit.
+- `stable_hash(obj)`: a deterministic fingerprint of a JSON-like structure
+  (sorted keys, normalized floats) for cache and idempotency keys. Build it
+  on `to_jsonable`.
+- `to_snake_case`: `"HTTPResponse"` → `"http_response"`.
+- `flatten_dict`.
+- `parse_duration`.
+
+**Build order for 0.1.0.** Write each module's tests first, as
+`pytest.mark.parametrize` tables.
+
+1. `exceptions.py` and `_conversion.py`
+2. `_sizes.py`
+3. `_mappings.py`
+4. `_text.py`
+5. `_dates.py`, which fixes the datetime policy that `to_jsonable` reuses
+6. `_serialization.py`
+7. `_redaction.py`, which reuses the nested-traversal approach from
+   `_mappings.py`
+
+## Open decisions
+
+1. **`format_bytes` default units:** decimal (kB, MB), which matches macOS
+   Finder and disk vendors and is currently proposed, or binary (KiB, MiB),
+   which matches most Linux tools.
+2. **Hypothesis:** add it as a dev-only dependency for property-based tests
+   of the round trips and "never mutates"?
+3. **`to_jsonable` and naive datetimes:** raise, in line with
+   `parse_datetime`, or output an ISO string with no offset?
+   - Raising is stricter and fits the package's datetime policy.
+   - Passing them through is friendlier for logging.
+4. **`to_jsonable` and NaN or infinity:** raise, convert to `None`, or
+   convert to a string? The standard `json.dumps` writes `NaN`, which is not
+   valid JSON.
+5. **`atomic_write` in 0.1.0:** promoting it would make 14 functions.
