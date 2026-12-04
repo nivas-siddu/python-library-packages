@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "pyutils-kit"
 version = "0.1.0"
-description = "Small, dependency-free utilities for strings, files, dates and collections."
+description = "Small, dependency-free helpers for config values, human-readable formatting, nested data and safe JSON logging."
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
