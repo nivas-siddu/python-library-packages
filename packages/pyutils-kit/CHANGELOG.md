@@ -20,3 +20,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   cut at a character and keeps its whitespace.
 - `parse_datetime` and `format_duration`: ISO 8601 parsing that never returns
   a naive datetime, and short durations such as `"1h 2m 5s"` and `"450ms"`.
+- `to_jsonable` and the `JSONValue` type: convert dataclasses, enums, dates,
+  `Decimal`, sets and more into strict JSON values, with cycle detection.

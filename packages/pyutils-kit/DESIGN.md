@@ -117,7 +117,7 @@ def to_bool(value: str | int | bool) -> bool
 def to_int(value: object, default: int | None | _Missing = MISSING) -> int | None
 
 # _serialization.py
-JSONValue = None | bool | int | float | str | list["JSONValue"] | dict[str, "JSONValue"]
+JSONValue = bool | int | float | str | list["JSONValue"] | dict[str, "JSONValue"] | None
 def to_jsonable(obj: object) -> JSONValue
 
 # _redaction.py

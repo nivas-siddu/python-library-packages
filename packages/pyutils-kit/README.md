@@ -43,6 +43,8 @@ print(pyutils_kit.__version__)
 | `truncate(text, max_length, *, suffix="…")` | At most `max_length` characters, suffix included; cuts at a character. |
 | `parse_datetime(value, *, assume_tz=None)` | ISO 8601 → timezone-aware `datetime`; input with no timezone needs `assume_tz`. |
 | `format_duration(seconds)` | `3725` → `"1h 2m 5s"`, `1.5` → `"1.5s"`, `0.45` → `"450ms"`. |
+| `to_jsonable(obj)` | Dataclasses, enums, dates, `Decimal`, `UUID`, paths and sets → strict JSON values. Errors name the location, e.g. `$.a.items[2]`. |
+| `JSONValue` | Type alias for what `to_jsonable` returns. |
 
 ## Development
 
