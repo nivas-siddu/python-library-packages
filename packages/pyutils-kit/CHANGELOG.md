@@ -18,3 +18,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   dicts without mutating either input.
 - `slugify` and `truncate`: ASCII URL slugs, and length-limited text that is
   cut at a character and keeps its whitespace.
+- `parse_datetime` and `format_duration`: ISO 8601 parsing that never returns
+  a naive datetime, and short durations such as `"1h 2m 5s"` and `"450ms"`.
