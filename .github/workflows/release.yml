@@ -59,7 +59,7 @@ jobs:
       - name: Build distributions
         run: uv build --package "${{ steps.resolve.outputs.package }}" --out-dir dist
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: dist
           path: dist/
