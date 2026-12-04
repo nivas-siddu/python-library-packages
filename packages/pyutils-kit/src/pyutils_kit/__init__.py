@@ -1,4 +1,4 @@
-"""Small, dependency-free utilities for strings, files, dates and collections."""
+"""Dependency-free helpers for config values, formatting, nested data and JSON."""
 
 from importlib.metadata import version as _version
 
