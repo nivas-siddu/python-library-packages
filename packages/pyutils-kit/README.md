@@ -41,6 +41,8 @@ print(pyutils_kit.__version__)
 | `deep_merge(base, override)` | New dict with nested dicts merged; `override` wins on conflicts. |
 | `slugify(text, *, separator="-", max_length=None)` | `"Crème Brûlée"` → `"creme-brulee"`. Removes characters with no ASCII form; does not transliterate. |
 | `truncate(text, max_length, *, suffix="…")` | At most `max_length` characters, suffix included; cuts at a character. |
+| `parse_datetime(value, *, assume_tz=None)` | ISO 8601 → timezone-aware `datetime`; input with no timezone needs `assume_tz`. |
+| `format_duration(seconds)` | `3725` → `"1h 2m 5s"`, `1.5` → `"1.5s"`, `0.45` → `"450ms"`. |
 
 ## Development
 
