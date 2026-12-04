@@ -133,8 +133,8 @@ def redact(data: Any, *, keys: Iterable[str] = DEFAULT_SENSITIVE_KEYS,
 | -------- | -------- | -------------- |
 | `slugify` | Fold accented characters to ASCII (NFKD), lowercase, collapse each run of characters that are not letters or digits into one separator, strip separators at the ends | `"Crème Brûlée"` → `"creme-brulee"`; input that is entirely CJK gives `""` (document this); cutting at `max_length` leaves no trailing separator |
 | `truncate` | Result is at most `max_length` characters, suffix included; cuts at a character, not a word (unlike `textwrap.shorten`) | `max_length < len(suffix)` raises `ValueError`; text that already fits is returned unchanged; whitespace is kept as is |
-| `format_bytes` | `1500` → `"1.5 kB"`; with `binary=True`, `1536` → `"1.5 KiB"` | **Rounding at unit boundaries:** with `binary=True`, `1048575` gives `"1.0 MiB"`, never `"1024.0 KiB"`. `bool` is rejected with `TypeError`. A negative size raises `ValueError`. |
-| `parse_bytes` | Inverse of `format_bytes`: `"1.5 GiB"`, `"10MB"`, `"512"` → `int` | Case and whitespace are tolerated; an unknown unit raises `ConversionError`; round trip: `parse_bytes(format_bytes(n))` is close to `n` |
+| `format_bytes` | `1500` → `"1.5 kB"`; with `binary=True`, `1536` → `"1.5 KiB"`. Units run from B to YB (or YiB); larger values stay in the largest unit (`"1000.0 YB"`). Whole bytes have no decimals (`"999 B"`), and `precision` applies only to larger units. | **Rounding at unit boundaries:** with `binary=True`, `1048575` gives `"1.0 MiB"`, never `"1024.0 KiB"`; where the boundary falls depends on `precision`. `bool`, `float` and `str` are rejected with `TypeError`. A negative size or a negative `precision` raises `ValueError`. |
+| `parse_bytes` | Inverse of `format_bytes`: `"1.5 GiB"`, `"10MB"`, `"512"` → `int`. Input is a non-negative ASCII decimal number (fraction allowed, no exponent, no `_`), optional whitespace, then an optional unit. Only the `i` selects binary units, so `"KB"` means 1000. A bare prefix such as `"10K"` is ambiguous and is rejected. Arithmetic is exact (no `float`), and the result is rounded to the nearest byte. | Case and whitespace are tolerated; an unknown unit raises `ConversionError`; `"1.5 YB"` is exact; round trip: `parse_bytes(format_bytes(n))` is within 5% of `n` at the default precision, and exact below 1 kB; a non-`str` argument raises `TypeError` |
 | `parse_datetime` | Never returns a naive datetime (one with no timezone attached) | a trailing `Z`; input without a timezone and without `assume_tz` raises `ConversionError`; the input's offset is kept |
 | `format_duration` | `3725` → `"1h 2m 5s"`; `0.45` → `"450ms"` | `59.9996` never prints `"60s"`; zero; a negative value raises `ValueError` |
 | `get_in` | Walk nested dicts and lists: `get_in(d, "a.items.0.id")` | a list index given as a string; a missing key or out-of-range index returns `default`; keys that contain dots work via the sequence form `["a.b", "c"]` |
@@ -206,9 +206,10 @@ def redact(data: Any, *, keys: Iterable[str] = DEFAULT_SENSITIVE_KEYS,
 
 ## Open decisions
 
-1. **`format_bytes` default units:** decimal (kB, MB), which matches macOS
-   Finder and disk vendors and is currently proposed, or binary (KiB, MiB),
-   which matches most Linux tools.
+1. ~~**`format_bytes` default units.**~~ **Decided: decimal** (kB, MB),
+   which matches macOS Finder and disk vendors. Binary (KiB, MiB), which
+   matches most Linux tools, needs `binary=True`. `tests/test_sizes.py`
+   encodes this.
 2. **Hypothesis:** add it as a dev-only dependency for property-based tests
    of the round trips and "never mutates"?
 3. **`to_jsonable` and naive datetimes:** raise, in line with

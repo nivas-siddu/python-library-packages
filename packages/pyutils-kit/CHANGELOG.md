@@ -12,3 +12,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - Initial package skeleton.
 - `to_bool` and `to_int`: strict conversion of config-style values; bad data
   raises the new `ConversionError` (also a `ValueError`).
+- `format_bytes` and `parse_bytes`: human-readable byte sizes, decimal (kB) by
+  default or binary (KiB); `parse_bytes` inverts `format_bytes`.
