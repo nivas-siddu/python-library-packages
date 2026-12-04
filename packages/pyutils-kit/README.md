@@ -35,6 +35,8 @@ print(pyutils_kit.__version__)
 | `ConversionError` | Raised when a value can't be converted. Also a `ValueError`. |
 | `to_bool(value)` | `true/yes/on/1`, `false/no/off/0`, case-insensitive. Anything else raises. |
 | `to_int(value, default=...)` | Strict int conversion. Never truncates `"1.5"`, rejects bools. Returns `default` instead of raising if one is given. |
+| `format_bytes(size, *, binary=False, precision=1)` | `1500` → `"1.5 kB"`; `binary=True` gives KiB, MiB, ... |
+| `parse_bytes(text)` | `"1.5 GiB"`, `"10MB"`, `"512"` → bytes. Case-insensitive; only the `i` means binary. |
 
 ## Development
 
