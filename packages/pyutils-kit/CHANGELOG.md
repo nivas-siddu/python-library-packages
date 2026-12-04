@@ -7,11 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-04
+
+First release: 13 typed, dependency-free helpers for Python 3.11 and later.
+
 ### Added
 
-- Initial package skeleton.
+- `PyutilsKitError`, the base class for errors caused by bad input data, and
+  `ConversionError`. Misusing the API raises the built-in `TypeError` or
+  `ValueError` instead.
 - `to_bool` and `to_int`: strict conversion of config-style values; bad data
-  raises the new `ConversionError` (also a `ValueError`).
+  raises `ConversionError` (also a `ValueError`).
 - `format_bytes` and `parse_bytes`: human-readable byte sizes, decimal (kB) by
   default or binary (KiB); `parse_bytes` inverts `format_bytes`.
 - `get_in` and `deep_merge`: read a nested value by path, and merge nested
@@ -24,3 +30,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   `Decimal`, sets and more into strict JSON values, with cycle detection.
 - `mask_secret`, `redact` and `DEFAULT_SENSITIVE_KEYS`: show at most a quarter of
   a secret, and hide sensitive keys at any depth in nested data.
+
+[Unreleased]: https://github.com/nivas-siddu/python-library-packages/compare/pyutils-kit-v0.1.0...HEAD
+[0.1.0]: https://github.com/nivas-siddu/python-library-packages/releases/tag/pyutils-kit-v0.1.0
