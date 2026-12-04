@@ -39,6 +39,8 @@ print(pyutils_kit.__version__)
 | `parse_bytes(text)` | `"1.5 GiB"`, `"10MB"`, `"512"` → bytes. Case-insensitive; only the `i` means binary. |
 | `get_in(data, path, default=None, *, sep=".")` | `get_in(cfg, "db.replicas.0.host")`. Missing paths return `default`. |
 | `deep_merge(base, override)` | New dict with nested dicts merged; `override` wins on conflicts. |
+| `slugify(text, *, separator="-", max_length=None)` | `"Crème Brûlée"` → `"creme-brulee"`. Removes characters with no ASCII form; does not transliterate. |
+| `truncate(text, max_length, *, suffix="…")` | At most `max_length` characters, suffix included; cuts at a character. |
 
 ## Development
 

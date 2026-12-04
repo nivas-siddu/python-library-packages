@@ -16,3 +16,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   default or binary (KiB); `parse_bytes` inverts `format_bytes`.
 - `get_in` and `deep_merge`: read a nested value by path, and merge nested
   dicts without mutating either input.
+- `slugify` and `truncate`: ASCII URL slugs, and length-limited text that is
+  cut at a character and keeps its whitespace.
