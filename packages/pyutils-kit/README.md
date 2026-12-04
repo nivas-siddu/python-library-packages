@@ -37,6 +37,8 @@ print(pyutils_kit.__version__)
 | `to_int(value, default=...)` | Strict int conversion. Never truncates `"1.5"`, rejects bools. Returns `default` instead of raising if one is given. |
 | `format_bytes(size, *, binary=False, precision=1)` | `1500` → `"1.5 kB"`; `binary=True` gives KiB, MiB, ... |
 | `parse_bytes(text)` | `"1.5 GiB"`, `"10MB"`, `"512"` → bytes. Case-insensitive; only the `i` means binary. |
+| `get_in(data, path, default=None, *, sep=".")` | `get_in(cfg, "db.replicas.0.host")`. Missing paths return `default`. |
+| `deep_merge(base, override)` | New dict with nested dicts merged; `override` wins on conflicts. |
 
 ## Development
 

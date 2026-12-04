@@ -14,3 +14,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   raises the new `ConversionError` (also a `ValueError`).
 - `format_bytes` and `parse_bytes`: human-readable byte sizes, decimal (kB) by
   default or binary (KiB); `parse_bytes` inverts `format_bytes`.
+- `get_in` and `deep_merge`: read a nested value by path, and merge nested
+  dicts without mutating either input.
