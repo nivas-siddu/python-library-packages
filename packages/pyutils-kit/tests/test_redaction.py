@@ -136,17 +136,17 @@ def test_mask_secret_invariants(length: int, visible: int, min_length: int) -> N
 
 
 @pytest.mark.parametrize(
-    ("kwargs", "name"),
+    ("visible", "min_length", "name"),
     [
-        pytest.param({"visible": -1}, "visible", id="negative-visible"),
-        pytest.param({"min_length": -1}, "min_length", id="negative-min-length"),
+        pytest.param(-1, 16, "visible", id="negative-visible"),
+        pytest.param(4, -1, "min_length", id="negative-min-length"),
     ],
 )
 def test_mask_secret_rejects_negative_arguments(
-    kwargs: dict[str, int], name: str
+    visible: int, min_length: int, name: str
 ) -> None:
     with pytest.raises(ValueError, match=name):
-        mask_secret(API_KEY, **kwargs)
+        mask_secret(API_KEY, visible=visible, min_length=min_length)
 
 
 @pytest.mark.parametrize(
