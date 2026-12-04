@@ -141,7 +141,7 @@ def redact(data: Any, *, keys: Iterable[str] = DEFAULT_SENSITIVE_KEYS,
 | `deep_merge` | Return a new dict; nested dicts are merged; lists and all other values are replaced. Accepts any `Mapping`; every mapping in the result is a new plain `dict`, so changing the result never changes an input. Other values, lists included, are shared, not copied. `None` in `override` is a value, not a deletion. Keys keep `base` order, then new `override` keys. | neither input is mutated; a conflict between a dict and a non-dict; a mapping present on only one side is still copied; a non-mapping argument raises `TypeError` |
 | `to_bool` | `true/false/yes/no/on/off/1/0`, case-insensitive | `"maybe"` raises `ConversionError`; the int `2` raises `ConversionError` |
 | `to_int` | Raise on bad input unless `default` is given. Accepts only `int`, `float` (whole numbers only) and `str` (ASCII digits with an optional sign, surrounding whitespace ignored) | `default=None` works (this is why `MISSING` is a sentinel); `"1.5"` raises rather than truncating; `True` is rejected; `"1_000"` and non-ASCII digits such as `"٤٢"` are rejected, though `int()` accepts them; `Decimal` and `Fraction` are rejected, even whole ones |
-| `to_jsonable` | Recursively convert to a value that `json.dumps` accepts without a custom encoder. `datetime`/`date`/`time` → ISO 8601 string. **`Decimal` → string, never float.** `UUID` and `Path` → string. `Enum` → its `.value`, converted recursively. Dataclasses → dict. `set`/`frozenset` → list sorted where possible. Tuples → list. Mapping keys must be strings. | `Decimal("0.1")` → `"0.1"`; nested dataclass holding a set holding an Enum; NaN and infinity follow the agreed policy; an unsupported type raises `ConversionError` naming the type and where in the structure it was found; a self-referencing structure raises `ConversionError` instead of `RecursionError`; the input is not mutated |
+| `to_jsonable` | Recursively convert to a value that `json.dumps` accepts without a custom encoder. `datetime`/`date`/`time` → ISO 8601 string. **`Decimal` → string, never float.** `UUID` and `Path` → string. `Enum` → its `.value`, converted recursively. Dataclasses → dict. `set`/`frozenset` → list, sorted after conversion where the values compare, otherwise in any order. Tuples and other sequences (not `str`/`bytes`) → list. Any `Mapping` → `dict`; keys must be strings (`json.dumps` would silently stringify `1`). A naive `datetime` and NaN or infinity (`float` or `Decimal`) raise (decisions 3 and 4); a naive `time` is fine, since a time of day is not a point in time. `bytes`, `timedelta` and other types without one obvious JSON form raise. Error messages give the location as a path such as `$.a.items[2]`. Every input is data, so all failures are `ConversionError`. Containers in the result are new; the input is never mutated. `JSONValue` is exported for annotations. | `Decimal("0.1")` → `"0.1"`; nested dataclass holding a set holding an Enum; NaN and infinity follow the agreed policy; an unsupported type raises `ConversionError` naming the type and where in the structure it was found; a self-referencing structure raises `ConversionError` instead of `RecursionError`, while the same object appearing twice without a cycle is fine; IntEnum/StrEnum become plain `int`/`str`; a dataclass *class* is rejected; the output passes `json.dumps(..., allow_nan=False)` and `to_jsonable` is idempotent; the input is not mutated |
 | `mask_secret` | Keep at most `visible` characters in total (half at each end), and only when `len(value) >= min_length`; otherwise return only `mask`. Never reveal more than about a quarter of the secret. | `""`; a 1-character secret; `min_length - 1` and `min_length` (the boundary); a long API key shows only its ends; `visible=0` |
 | `redact` | Return a new structure in which the value of every key matching `keys` is replaced, at any depth, including inside lists. Keys are compared case-insensitively, with `-` and `_` treated as equal. | `{"Password": ...}` and `{"api-key": ...}` match; `{"tokenizer": ...}` does **not** match (exact match after normalization, no substring match); nested lists of dicts; non-string values are redacted too; the input is not mutated |
 
@@ -212,11 +212,13 @@ def redact(data: Any, *, keys: Iterable[str] = DEFAULT_SENSITIVE_KEYS,
    encodes this.
 2. **Hypothesis:** add it as a dev-only dependency for property-based tests
    of the round trips and "never mutates"?
-3. **`to_jsonable` and naive datetimes:** raise, in line with
-   `parse_datetime`, or output an ISO string with no offset?
-   - Raising is stricter and fits the package's datetime policy.
-   - Passing them through is friendlier for logging.
-4. **`to_jsonable` and NaN or infinity:** raise, convert to `None`, or
-   convert to a string? The standard `json.dumps` writes `NaN`, which is not
-   valid JSON.
+3. ~~**`to_jsonable` and naive datetimes.**~~ **Decided: raise**
+   `ConversionError`, in line with `parse_datetime`. An ISO string with no
+   offset would be friendlier for logging, but it is ambiguous, and the
+   caller can attach a zone first. `tests/test_serialization.py` encodes
+   this.
+4. ~~**`to_jsonable` and NaN or infinity.**~~ **Decided: raise**
+   `ConversionError`. `json.dumps` writes `NaN`, which is not valid JSON;
+   `None` would silently change the meaning, and a string would change the
+   type. `tests/test_serialization.py` encodes this.
 5. **`atomic_write` in 0.1.0:** promoting it would make 14 functions.
