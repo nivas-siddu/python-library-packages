@@ -24,7 +24,7 @@ jobs:
       - run: uv sync --all-packages --locked
       - run: uv run ruff check .
       - run: uv run ruff format --check .
-      - run: uv run mypy
+      - run: make typecheck
       - run: uv run pytest --cov --cov-report=term-missing
 
   discover:
