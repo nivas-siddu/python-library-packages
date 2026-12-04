@@ -32,6 +32,9 @@ print(pyutils_kit.__version__)
 | Name | Description |
 | ---- | ----------- |
 | `PyutilsKitError` | Base class for every error this library raises. |
+| `ConversionError` | Raised when a value can't be converted. Also a `ValueError`. |
+| `to_bool(value)` | `true/yes/on/1`, `false/no/off/0`, case-insensitive. Anything else raises. |
+| `to_int(value, default=...)` | Strict int conversion. Never truncates `"1.5"`, rejects bools. Returns `default` instead of raising if one is given. |
 
 ## Development
 
