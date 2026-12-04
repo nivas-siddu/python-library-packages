@@ -45,6 +45,9 @@ print(pyutils_kit.__version__)
 | `format_duration(seconds)` | `3725` → `"1h 2m 5s"`, `1.5` → `"1.5s"`, `0.45` → `"450ms"`. |
 | `to_jsonable(obj)` | Dataclasses, enums, dates, `Decimal`, `UUID`, paths and sets → strict JSON values. Errors name the location, e.g. `$.a.items[2]`. |
 | `JSONValue` | Type alias for what `to_jsonable` returns. |
+| `mask_secret(value, *, visible=4, min_length=16, mask="…")` | `"sk-proj-…XYZ"` → `"sk…YZ"`; short secrets → `"…"`. Never shows more than a quarter. |
+| `redact(data, *, keys=DEFAULT_SENSITIVE_KEYS, replacement="[REDACTED]")` | Copy of nested data with sensitive keys' values replaced. Exact match after lowercasing, `-` = `_`. |
+| `DEFAULT_SENSITIVE_KEYS` | `password`, `token`, `api_key`, `authorization`, ... Extend with `DEFAULT_SENSITIVE_KEYS \| {"db_password"}`. |
 
 ## Development
 
