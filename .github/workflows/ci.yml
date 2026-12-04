@@ -17,7 +17,7 @@ jobs:
     name: Lint, types, tests + coverage
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v6
         with:
           enable-cache: true
@@ -33,7 +33,7 @@ jobs:
     outputs:
       packages: ${{ steps.list.outputs.packages }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - id: list
         run: |
           packages=$(find packages -mindepth 2 -maxdepth 2 -name pyproject.toml \
@@ -52,7 +52,7 @@ jobs:
         package: ${{ fromJSON(needs.discover.outputs.packages) }}
         python: ["3.11", "3.12", "3.13", "3.14", "3.15"]
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v6
         with:
           enable-cache: true
