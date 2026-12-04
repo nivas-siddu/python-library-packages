@@ -9,3 +9,11 @@ built-in ``ValueError`` or ``TypeError`` instead, as the standard library does.
 
 class PyutilsKitError(Exception):
     """Base class for data errors raised by pyutils-kit."""
+
+
+class ConversionError(PyutilsKitError, ValueError):
+    """A value could not be converted to the requested type.
+
+    Also a ``ValueError``, so code that already catches ``ValueError`` keeps
+    working.
+    """

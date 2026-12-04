@@ -10,7 +10,7 @@ and CI enforce the first block automatically; the second needs a human.
 | `src/` layout, `py.typed` marker | `templates/package/` |
 | Lint and format clean | `ruff` in CI |
 | Public functions documented (Google style) | `ruff` `D` rules |
-| Fully typed, strict | `mypy --strict` in CI |
+| Fully typed, strict (tests included) | `mypy --strict` via `make typecheck` in CI |
 | ≥ 90% line + branch coverage | `pytest-cov` `fail_under` |
 | Works from the built wheel, not just from source | `scripts/verify_wheel.sh` |
 | No undeclared dependencies (incl. sibling packages) | wheel tested in an isolated env |

@@ -10,3 +10,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 ### Added
 
 - Initial package skeleton.
+- `to_bool` and `to_int`: strict conversion of config-style values; bad data
+  raises the new `ConversionError` (also a `ValueError`).

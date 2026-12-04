@@ -66,6 +66,11 @@ python_version = "3.11"
 strict = true
 warn_unreachable = true
 files = ["packages/*/src", "scripts"]
+# Lets tests/ import the scaffold script, as pytest's `pythonpath` does. Test
+# folders are checked by `make typecheck`, one mypy run per folder: every
+# package has a tests/test_public_api.py, and mypy rejects duplicate module
+# names within a single run.
+mypy_path = "scripts"
 
 # --- Pytest ------------------------------------------------------------------
 [tool.pytest.ini_options]

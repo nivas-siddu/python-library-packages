@@ -3,6 +3,7 @@
 import io
 import re
 import urllib.error
+import urllib.request
 from email.message import Message
 from pathlib import Path
 
@@ -176,7 +177,7 @@ def test_check_pypi_maps_responses(
             raise outcome
         return outcome
 
-    monkeypatch.setattr(new_package.urllib.request, "urlopen", fake_urlopen)
+    monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
     assert check_pypi("demo-kit") is expected
 
 

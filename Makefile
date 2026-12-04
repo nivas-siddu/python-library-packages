@@ -18,8 +18,11 @@ format: ## Auto-fix lint issues and format code
 	uv run ruff check --fix .
 	uv run ruff format .
 
-typecheck: ## Strict mypy over every package's src/ and scripts/
+typecheck: ## Strict mypy over src/, scripts/ and every tests/ folder
 	uv run mypy
+	@status=0; for d in tests packages/*/tests; do \
+		echo "mypy $$d"; uv run mypy "$$d" || status=1; \
+	done; exit $$status
 
 test: ## Run all tests with coverage
 	uv run pytest --cov --cov-report=term-missing

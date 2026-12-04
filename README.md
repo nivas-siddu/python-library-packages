@@ -54,18 +54,18 @@ make new NAME=pybbox-kit DESC="Bounding-box conversions and geometry for compute
 
 ## Roadmap
 
-| # | Package | Focus | Status |
-| - | ------- | ----- | ------ |
-| 1 | `pyutils-kit` | Packaging fundamentals, clean APIs | Scaffolded |
-| 2 | ~~`pylogkit`~~ | Logging, handlers, configuration | **Name taken on PyPI**, so rename it |
-| 3 | `pyconfig-kit` | Validation, environment management | Name available |
-| 4 | ~~`pyretry`~~ | Decorators, exceptions, timing | **Name taken on PyPI**, so rename it |
-| 5 | `pybbox-kit` | Algorithms, geometry, numerical tests | Name available |
-| 6 | `doc-chunker` | Text processing, extensible interfaces | Name available |
-| 7 | `pydata-validator` | Data validation, optional integrations | Name available |
-| 8 | `llm-token-meter` | Provider adapters, cost calculation | Name available |
-| 9 | `llm-eval-kit` | Evaluation architecture, metrics | Name available |
-| 10 | `agent-trace` | Instrumentation, event models | Name available |
+| #   | Package            | Focus                                  | Status                               |
+| --- | ------------------ | -------------------------------------- | ------------------------------------ |
+| 1   | `pyutils-kit`      | Packaging fundamentals, clean APIs     | Scaffolded                           |
+| 2   | ~~`pylogkit`~~     | Logging, handlers, configuration       | **Name taken on PyPI**, so rename it |
+| 3   | `pyconfig-kit`     | Validation, environment management     | Name available                       |
+| 4   | ~~`pyretry`~~      | Decorators, exceptions, timing         | **Name taken on PyPI**, so rename it |
+| 5   | `pybbox-kit`       | Algorithms, geometry, numerical tests  | Name available                       |
+| 6   | `doc-chunker`      | Text processing, extensible interfaces | Name available                       |
+| 7   | `pydata-validator` | Data validation, optional integrations | Name available                       |
+| 8   | `llm-token-meter`  | Provider adapters, cost calculation    | Name available                       |
+| 9   | `llm-eval-kit`     | Evaluation architecture, metrics       | Name available                       |
+| 10  | `agent-trace`      | Instrumentation, event models          | Name available                       |
 
 Name availability was checked on 2026-12-04. `make new` checks it again,
 because names get claimed.
