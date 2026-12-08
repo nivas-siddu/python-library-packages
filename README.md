@@ -56,7 +56,7 @@ make new NAME=pybbox-kit DESC="Bounding-box conversions and geometry for compute
 
 | #   | Package            | Focus                                  | Status                               |
 | --- | ------------------ | -------------------------------------- | ------------------------------------ |
-| 1   | `py-kit-box`       | Packaging fundamentals, clean APIs     | Scaffolded                           |
+| 1   | `py-kit-box`       | Packaging fundamentals, clean APIs     | Released, 0.1.0 on PyPI              |
 | 2   | ~~`pylogkit`~~     | Logging, handlers, configuration       | **Name taken on PyPI**, so rename it |
 | 3   | `pyconfig-kit`     | Validation, environment management     | Name available                       |
 | 4   | ~~`pyretry`~~      | Decorators, exceptions, timing         | **Name taken on PyPI**, so rename it |
