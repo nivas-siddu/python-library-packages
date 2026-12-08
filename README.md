@@ -54,21 +54,22 @@ make new NAME=pybbox-kit DESC="Bounding-box conversions and geometry for compute
 
 ## Roadmap
 
-| #   | Package            | Focus                                  | Status                               |
-| --- | ------------------ | -------------------------------------- | ------------------------------------ |
-| 1   | `py-kit-box`       | Packaging fundamentals, clean APIs     | Released, 0.1.0 on PyPI              |
-| 2   | ~~`pylogkit`~~     | Logging, handlers, configuration       | **Name taken on PyPI**, so rename it |
-| 3   | `pyconfig-kit`     | Validation, environment management     | Name available                       |
-| 4   | ~~`pyretry`~~      | Decorators, exceptions, timing         | **Name taken on PyPI**, so rename it |
-| 5   | `pybbox-kit`       | Algorithms, geometry, numerical tests  | Name available                       |
-| 6   | `doc-chunker`      | Text processing, extensible interfaces | Name available                       |
-| 7   | `pydata-validator` | Data validation, optional integrations | Name available                       |
-| 8   | `llm-token-meter`  | Provider adapters, cost calculation    | Name available                       |
-| 9   | `llm-eval-kit`     | Evaluation architecture, metrics       | Name available                       |
-| 10  | `agent-trace`      | Instrumentation, event models          | Name available                       |
+| #  | Package               | Focus                                  | Status                                            |
+| -- | --------------------- | -------------------------------------- | ------------------------------------------------- |
+| 1  | `py-kit-box`          | Packaging fundamentals, clean APIs     | Released, 0.1.0 on PyPI                           |
+| 2  | ~~`pylogkit`~~        | Logging, handlers, configuration       | **Name taken on PyPI**, so rename it              |
+| 3  | ~~`pyconfig-kit`~~    | Validation, environment management     | **Too similar to `pyconfigkit`**, so rename it    |
+| 4  | ~~`pyretry`~~         | Decorators, exceptions, timing         | **Name taken on PyPI**, so rename it              |
+| 5  | `pybbox-kit`          | Algorithms, geometry, numerical tests  | Name available                                    |
+| 6  | ~~`doc-chunker`~~     | Text processing, extensible interfaces | **Too similar to `docchunker`**, so rename it     |
+| 7  | `pydata-validator`    | Data validation, optional integrations | Name available                                    |
+| 8  | ~~`llm-token-meter`~~ | Provider adapters, cost calculation    | **Too similar to `llm-tokenmeter`**, so rename it |
+| 9  | ~~`llm-eval-kit`~~    | Evaluation architecture, metrics       | **Too similar to `llmevalkit`**, so rename it     |
+| 10 | ~~`agent-trace`~~     | Instrumentation, event models          | **Too similar to `agenttrace`**, so rename it     |
 
-Name availability was checked on 2026-12-04. `make new` checks it again,
-because names get claimed.
+Name availability was checked on 2026-12-08. PyPI treats names that differ
+only by case or hyphens as the same project, so those were checked too.
+`make new` checks again, because names get claimed.
 
 ## Documentation
 
