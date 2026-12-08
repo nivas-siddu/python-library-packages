@@ -17,8 +17,10 @@ from new_package import (
     build_context,
     check_pypi,
     error_class_name,
+    find_similar_on_pypi,
     load_scaffold_config,
     render_template,
+    separator_variants,
     validate_dist_name,
 )
 
@@ -194,3 +196,86 @@ def test_load_scaffold_config_reports_missing_keys(tmp_path: Path) -> None:
     pyproject.write_text('[tool.scaffold]\nauthor = "A"\n', encoding="utf-8")
     with pytest.raises(ScaffoldError, match="repo_url"):
         load_scaffold_config(pyproject)
+
+
+@pytest.mark.parametrize(
+    ("name", "expected"),
+    [
+        ("pykit", []),
+        ("py-kit", ["pykit"]),
+        ("py-kit-box", ["py-kitbox", "pykit-box", "pykitbox"]),
+        ("a-b-c-d-e-f", ["abcdef"]),
+    ],
+)
+def test_separator_variants(name: str, expected: list[str]) -> None:
+    assert separator_variants(name) == expected
+
+
+def test_find_similar_on_pypi_returns_only_taken_variants(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    probed: list[str] = []
+
+    def fake_check(name: str) -> PypiStatus:
+        probed.append(name)
+        return PypiStatus.TAKEN if name == "pykitbox" else PypiStatus.AVAILABLE
+
+    monkeypatch.setattr(new_package, "check_pypi", fake_check)
+
+    assert find_similar_on_pypi("py-kit-box") == ["pykitbox"]
+    assert probed == ["py-kitbox", "pykit-box", "pykitbox"]
+
+
+def _fake_pypi(taken: set[str], seen: list[str]) -> object:
+    def fake_check(name: str) -> PypiStatus:
+        seen.append(name)
+        return PypiStatus.TAKEN if name in taken else PypiStatus.AVAILABLE
+
+    return fake_check
+
+
+def test_main_refuses_name_too_similar_to_existing_project(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    monkeypatch.setattr(new_package, "PACKAGES_DIR", tmp_path)
+    monkeypatch.setattr(new_package, "check_pypi", _fake_pypi({"demokit"}, []))
+
+    exit_code = new_package.main(["demo-kit", "--description", "x"])
+
+    assert exit_code == 1
+    assert not (tmp_path / "demo-kit").exists()
+    assert "too similar to demokit" in caplog.text
+
+
+def test_main_creates_package_when_no_similar_name_exists(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    seen: list[str] = []
+    monkeypatch.setattr(new_package, "PACKAGES_DIR", tmp_path)
+    monkeypatch.setattr(new_package, "check_pypi", _fake_pypi(set(), seen))
+
+    exit_code = new_package.main(["demo-kit", "--description", "x"])
+
+    assert exit_code == 0
+    assert seen == ["demo-kit", "demokit"]
+    assert (tmp_path / "demo-kit").is_dir()
+
+
+def test_main_skips_similarity_probe_when_pypi_unreachable(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    seen: list[str] = []
+
+    def unreachable(name: str) -> PypiStatus:
+        seen.append(name)
+        return PypiStatus.UNKNOWN
+
+    monkeypatch.setattr(new_package, "PACKAGES_DIR", tmp_path)
+    monkeypatch.setattr(new_package, "check_pypi", unreachable)
+
+    exit_code = new_package.main(["demo-kit", "--description", "x"])
+
+    assert exit_code == 0
+    assert seen == ["demo-kit"]

@@ -5,8 +5,9 @@ Usage:
         --description "Small, dependency-free utilities for everyday Python."
 
 The script validates the distribution name, refuses names that shadow a
-standard-library module or are already registered on PyPI, renders the
-template, and prints the next steps. Author and repository URL come from
+standard-library module or are already registered on PyPI (or differ from a
+registered name only by case or hyphens), renders the template, and prints
+the next steps. Author and repository URL come from
 ``[tool.scaffold]`` in the workspace ``pyproject.toml``.
 """
 
@@ -14,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import itertools
 import json
 import logging
 import re
@@ -35,6 +37,9 @@ IMPORT_NAME_PLACEHOLDER = "__import_name__"
 _NAME_RE = re.compile(r"^[a-z][a-z0-9]*(-[a-z0-9]+)*$")
 _PLACEHOLDER_RE = re.compile(r"\{\{([a-z_]+)\}\}")
 _PYPI_URL = "https://pypi.org/pypi/{name}/json"
+# Probing every hyphen subset costs 2**n - 1 requests; past this, only the
+# fully joined name is probed.
+_MAX_HYPHENS_PROBED = 4
 
 
 class ScaffoldError(Exception):
@@ -82,9 +87,11 @@ def error_class_name(import_name: str) -> str:
 def check_pypi(name: str, timeout: float = 5.0) -> PypiStatus:
     """Look up a distribution name on PyPI.
 
-    A 404 means no project is registered under that exact (normalized) name.
-    PyPI can still reject names that are confusingly similar to existing
-    ones, so ``AVAILABLE`` is a strong hint, not a guarantee.
+    A 404 means no project is registered under that name. PyPI matches names
+    ignoring case and ``-``/``_``/``.``, so ``PyUtils-Kit`` finds ``pyutils-kit``.
+    PyPI also rejects names that differ from an existing one only by where the
+    separators sit (see ``find_similar_on_pypi``), so ``AVAILABLE`` is a strong
+    hint, not a guarantee.
     """
     url = _PYPI_URL.format(name=name)
     try:
@@ -98,6 +105,43 @@ def check_pypi(name: str, timeout: float = 5.0) -> PypiStatus:
     except (urllib.error.URLError, TimeoutError) as exc:
         logger.warning("could not reach PyPI to check %s: %s", name, exc)
     return PypiStatus.UNKNOWN
+
+
+def separator_variants(name: str) -> list[str]:
+    """Return the names that differ from ``name`` only in which hyphens are kept.
+
+    PyPI treats names that agree once case and ``-``/``_``/``.`` are ignored as
+    the same project and refuses to register the second one. For ``py-kit-box``
+    this returns ``py-kitbox``, ``pykit-box`` and ``pykitbox``. With more than
+    ``_MAX_HYPHENS_PROBED`` hyphens only the fully joined name is returned.
+    """
+    parts = name.split("-")
+    if len(parts) == 1:
+        return []
+    if len(parts) - 1 > _MAX_HYPHENS_PROBED:
+        return ["".join(parts)]
+    variants: list[str] = []
+    for joins in itertools.product(("-", ""), repeat=len(parts) - 1):
+        candidate = parts[0] + "".join(
+            separator + part for separator, part in zip(joins, parts[1:], strict=True)
+        )
+        if candidate != name:
+            variants.append(candidate)
+    return variants
+
+
+def find_similar_on_pypi(name: str) -> list[str]:
+    """Return registered PyPI projects that differ from ``name`` only by hyphens.
+
+    This is a heuristic: it can only start from the hyphens in ``name``, so it
+    cannot find ``py-kit-box`` when asked about ``pykitbox``. The pending
+    publisher form on pypi.org is the final test of a name.
+    """
+    return [
+        variant
+        for variant in separator_variants(name)
+        if check_pypi(variant) is PypiStatus.TAKEN
+    ]
 
 
 def load_scaffold_config(pyproject: Path) -> dict[str, str]:
@@ -222,6 +266,14 @@ def main(argv: list[str] | None = None) -> int:
                 raise ScaffoldError(
                     f"{args.name!r} is already registered on PyPI; pick another name"
                 )
+            if status is PypiStatus.AVAILABLE:
+                similar = find_similar_on_pypi(args.name)
+                if similar:
+                    raise ScaffoldError(
+                        f"{args.name!r} is too similar to {', '.join(similar)} on "
+                        "PyPI, which compares names ignoring case and '-', '_' "
+                        "and '.' and rejects them; pick another name"
+                    )
             logger.info("PyPI name check for %s: %s", args.name, status.value)
         target = PACKAGES_DIR / args.name
         files = render_template(TEMPLATE_DIR, target, context)
