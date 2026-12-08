@@ -37,7 +37,7 @@ and CI enforce the first block automatically; the second needs a human.
   (an unparseable string, a malformed file) raise a subclass of the
   package's base error. Where a built-in error fits, the subclass inherits
   from it too, so `except ValueError` keeps working: for example,
-  `class ConversionError(PyutilsKitError, ValueError)`. Errors caused by
+  `class ConversionError(PyKitBoxError, ValueError)`. Errors caused by
   *misusing the API* (a negative `max_length`, the wrong argument type)
   raise plain `ValueError` or `TypeError`, as the standard library does.
   Those are bugs to fix, not conditions to handle, so callers should not

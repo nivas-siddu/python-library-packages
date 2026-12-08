@@ -1,4 +1,4 @@
-# pyutils-kit
+# py-kit-box
 
 Small, dependency-free helpers for the jobs that keep coming back: reading
 config values strictly, formatting numbers and text for people, working with
@@ -7,7 +7,7 @@ nested data, and logging it as safe, strict JSON.
 ## Installation
 
 ```bash
-pip install pyutils-kit
+pip install py-kit-box
 ```
 
 ## Quickstart
@@ -18,7 +18,7 @@ logs:
 ```python
 import json
 
-from pyutils_kit import (
+from py_kit_box import (
     ConversionError,
     deep_merge,
     format_bytes,
@@ -120,7 +120,7 @@ The three blocks run in order as one script.
 
 | Name | Description |
 | ---- | ----------- |
-| `PyutilsKitError` | Base class for errors caused by bad input data. Misusing the API, such as passing a wrong argument type, raises the built-in `TypeError` or `ValueError` instead. |
+| `PyKitBoxError` | Base class for errors caused by bad input data. Misusing the API, such as passing a wrong argument type, raises the built-in `TypeError` or `ValueError` instead. |
 | `ConversionError` | Raised when a value can't be converted. Also a `ValueError`. |
 | `to_bool(value)` | `true/yes/on/1`, `false/no/off/0`, case-insensitive. Anything else raises. |
 | `to_int(value, default=...)` | Strict int conversion. Never truncates `"1.5"`, rejects bools. Returns `default` instead of raising if one is given. |
@@ -145,7 +145,7 @@ This package lives in a monorepo. From the repository root:
 ```bash
 make install                       # set up the workspace
 make test                          # run all tests with coverage
-make verify PKG=pyutils-kit      # build the wheel and test it in a clean env
+make verify PKG=py-kit-box      # build the wheel and test it in a clean env
 ```
 
 ## License

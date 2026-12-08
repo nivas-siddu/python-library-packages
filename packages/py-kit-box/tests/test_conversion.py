@@ -1,4 +1,4 @@
-"""Tests for to_bool and to_int (src/pyutils_kit/_conversion.py).
+"""Tests for to_bool and to_int (src/py_kit_box/_conversion.py).
 
 These tests are the contract from DESIGN.md. Error rule (DESIGN.md, decision 2):
 bad *data* raises ConversionError; API *misuse* raises a built-in TypeError.
@@ -11,14 +11,14 @@ from typing import assert_type
 
 import pytest
 
-from pyutils_kit import ConversionError, PyutilsKitError, to_bool, to_int
+from py_kit_box import ConversionError, PyKitBoxError, to_bool, to_int
 
 # --- ConversionError -----------------------------------------------------------
 
 
 def test_conversion_error_is_a_library_error_and_a_value_error() -> None:
     # Callers can catch it as either; existing `except ValueError` keeps working.
-    assert issubclass(ConversionError, PyutilsKitError)
+    assert issubclass(ConversionError, PyKitBoxError)
     assert issubclass(ConversionError, ValueError)
 
 

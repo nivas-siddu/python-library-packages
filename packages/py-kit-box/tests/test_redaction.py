@@ -13,7 +13,7 @@ from typing import Any
 
 import pytest
 
-from pyutils_kit import DEFAULT_SENSITIVE_KEYS, mask_secret, redact
+from py_kit_box import DEFAULT_SENSITIVE_KEYS, mask_secret, redact
 
 API_KEY = "sk-proj-1234567890abcdefXYZ"  # 27 characters
 SIXTEEN = "abcdefghijklmnop"

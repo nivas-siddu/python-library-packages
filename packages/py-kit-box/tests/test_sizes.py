@@ -1,4 +1,4 @@
-"""Tests for format_bytes and parse_bytes (src/pyutils_kit/_sizes.py).
+"""Tests for format_bytes and parse_bytes (src/py_kit_box/_sizes.py).
 
 These tests are the contract from DESIGN.md. Error rule (DESIGN.md, decision 2):
 bad *data* raises ConversionError; API *misuse* raises a built-in error.
@@ -10,7 +10,7 @@ the largest unit; bigger values stay in it ("1000.0 YB") rather than failing.
 
 import pytest
 
-from pyutils_kit import ConversionError, format_bytes, parse_bytes
+from py_kit_box import ConversionError, format_bytes, parse_bytes
 
 KB, MB, GB, TB, PB, EB, ZB, YB = (1000**i for i in range(1, 9))
 KIB, MIB, GIB, TIB, PIB, EIB, ZIB, YIB = (1024**i for i in range(1, 9))

@@ -31,4 +31,4 @@ In the PR, explain why the standard library isn't enough.
 ## Commit messages
 
 Use a short imperative subject with a scope:
-`pyutils-kit: add safe_int conversion`.
+`py-kit-box: add safe_int conversion`.

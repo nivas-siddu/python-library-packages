@@ -3,7 +3,7 @@ requires = ["hatchling>=1.26"]
 build-backend = "hatchling.build"
 
 [project]
-name = "pyutils-kit"
+name = "py-kit-box"
 version = "0.1.0"
 description = "Small, dependency-free helpers for config values, human-readable formatting, nested data and safe JSON logging."
 readme = "README.md"
@@ -32,10 +32,10 @@ dependencies = []
 [project.optional-dependencies]
 
 [project.urls]
-Homepage = "https://github.com/nivas-siddu/python-library-packages/tree/main/packages/pyutils-kit"
+Homepage = "https://github.com/nivas-siddu/python-library-packages/tree/main/packages/py-kit-box"
 Repository = "https://github.com/nivas-siddu/python-library-packages"
 Issues = "https://github.com/nivas-siddu/python-library-packages/issues"
-Changelog = "https://github.com/nivas-siddu/python-library-packages/blob/main/packages/pyutils-kit/CHANGELOG.md"
+Changelog = "https://github.com/nivas-siddu/python-library-packages/blob/main/packages/py-kit-box/CHANGELOG.md"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/pyutils_kit"]
+packages = ["src/py_kit_box"]

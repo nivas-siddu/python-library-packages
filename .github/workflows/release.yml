@@ -2,7 +2,7 @@
 # API tokens are stored anywhere.
 #
 #   TestPyPI: Actions tab -> Release -> Run workflow -> enter the package name
-#   PyPI:     git tag pyutils-kit-v0.1.0 && git push origin pyutils-kit-v0.1.0
+#   PyPI:     git tag py-kit-box-v0.1.0 && git push origin py-kit-box-v0.1.0
 #
 # One-time setup per package is in docs/releasing.md.
 name: Release
@@ -13,7 +13,7 @@ on:
   workflow_dispatch:
     inputs:
       package:
-        description: "Package directory name under packages/ (e.g. pyutils-kit)"
+        description: "Package directory name under packages/ (e.g. py-kit-box)"
         required: true
         type: string
 

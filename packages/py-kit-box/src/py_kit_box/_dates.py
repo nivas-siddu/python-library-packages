@@ -7,7 +7,7 @@ is ambiguous, so parse_datetime never returns one.
 import math
 from datetime import date, datetime, tzinfo
 
-from pyutils_kit.exceptions import ConversionError
+from py_kit_box.exceptions import ConversionError
 
 _SECONDS_PER_UNIT = (("d", 86_400), ("h", 3_600), ("m", 60), ("s", 1))
 

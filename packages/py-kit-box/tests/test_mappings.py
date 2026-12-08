@@ -1,4 +1,4 @@
-"""Tests for get_in and deep_merge (src/pyutils_kit/_mappings.py).
+"""Tests for get_in and deep_merge (src/py_kit_box/_mappings.py).
 
 These tests are the contract from DESIGN.md. Neither function raises for
 missing *data*: get_in returns `default`, and deep_merge has no failing input.
@@ -12,7 +12,7 @@ from typing import Any
 
 import pytest
 
-from pyutils_kit import deep_merge, get_in
+from py_kit_box import deep_merge, get_in
 
 CONFIG: dict[str, Any] = {
     "db": {"host": "localhost", "port": 5432, "replicas": ["r1", "r2"]},

@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to `pyutils-kit` are documented here.
+All notable changes to `py-kit-box` are documented here.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
@@ -13,7 +13,7 @@ First release: 13 typed, dependency-free helpers for Python 3.11 and later.
 
 ### Added
 
-- `PyutilsKitError`, the base class for errors caused by bad input data, and
+- `PyKitBoxError`, the base class for errors caused by bad input data, and
   `ConversionError`. Misusing the API raises the built-in `TypeError` or
   `ValueError` instead.
 - `to_bool` and `to_int`: strict conversion of config-style values; bad data
@@ -31,5 +31,5 @@ First release: 13 typed, dependency-free helpers for Python 3.11 and later.
 - `mask_secret`, `redact` and `DEFAULT_SENSITIVE_KEYS`: show at most a quarter of
   a secret, and hide sensitive keys at any depth in nested data.
 
-[Unreleased]: https://github.com/nivas-siddu/python-library-packages/compare/pyutils-kit-v0.1.0...HEAD
-[0.1.0]: https://github.com/nivas-siddu/python-library-packages/releases/tag/pyutils-kit-v0.1.0
+[Unreleased]: https://github.com/nivas-siddu/python-library-packages/compare/py-kit-box-v0.1.0...HEAD
+[0.1.0]: https://github.com/nivas-siddu/python-library-packages/releases/tag/py-kit-box-v0.1.0

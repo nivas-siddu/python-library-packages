@@ -31,7 +31,7 @@ on **each** index while logged in:
 
 | Field | Value |
 | ----- | ----- |
-| PyPI Project Name | the package name, e.g. `pyutils-kit` |
+| PyPI Project Name | the package name, e.g. `py-kit-box` |
 | Owner | `nivas-siddu` |
 | Repository name | `python-library-packages` |
 | Workflow name | `release.yml` |
@@ -59,8 +59,8 @@ uv run --isolated --no-project \
     --with <pkg> -- python -c "import <import_name>; print(<import_name>.__version__)"
 
 # 5. Real release: tag format is <pkg>-v<version>
-git tag pyutils-kit-v0.1.0
-git push origin pyutils-kit-v0.1.0
+git tag py-kit-box-v0.1.0
+git push origin py-kit-box-v0.1.0
 ```
 
 The workflow refuses to publish if the tag version does not match
@@ -104,7 +104,7 @@ from the repository's immutable-subject OIDC setting and is not a cause.
 
 The publisher matched, but its **PyPI Project Name** differs from `name`
 in the package's `pyproject.toml`. Re-create the pending publisher with the
-package's exact distribution name, for example `pyutils-kit`.
+package's exact distribution name, for example `py-kit-box`.
 
 ## Manual fallback (first-time learning only)
 

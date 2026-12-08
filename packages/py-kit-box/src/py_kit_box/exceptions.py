@@ -1,17 +1,17 @@
-"""Exception hierarchy for pyutils-kit.
+"""Exception hierarchy for py-kit-box.
 
-Errors caused by the data a caller passes in subclass :class:`PyutilsKitError`,
+Errors caused by the data a caller passes in subclass :class:`PyKitBoxError`,
 so callers can handle every data error from this library with one ``except``.
 Misusing the API (for example, passing an invalid argument value) raises the
 built-in ``ValueError`` or ``TypeError`` instead, as the standard library does.
 """
 
 
-class PyutilsKitError(Exception):
-    """Base class for data errors raised by pyutils-kit."""
+class PyKitBoxError(Exception):
+    """Base class for data errors raised by py-kit-box."""
 
 
-class ConversionError(PyutilsKitError, ValueError):
+class ConversionError(PyKitBoxError, ValueError):
     """A value could not be converted to the requested type.
 
     Also a ``ValueError``, so code that already catches ``ValueError`` keeps

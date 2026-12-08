@@ -1,10 +1,10 @@
-"""Tour of pyutils-kit: build a deployment report and log it as JSON.
+"""Tour of py-kit-box: build a deployment report and log it as JSON.
 
 Settings arrive as strings, a timestamp has no timezone, an API response is
 nested, and the report must not leak the token. Each step uses one or two
 helpers. Run it from the repository root:
 
-    uv run python packages/pyutils-kit/examples/basic_usage.py
+    uv run python packages/py-kit-box/examples/basic_usage.py
 """
 
 import json
@@ -12,8 +12,8 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from enum import Enum
 
-import pyutils_kit
-from pyutils_kit import (
+import py_kit_box
+from py_kit_box import (
     DEFAULT_SENSITIVE_KEYS,
     ConversionError,
     deep_merge,
@@ -50,7 +50,7 @@ class Deployment:
 
 
 def main() -> None:
-    print(f"pyutils-kit {pyutils_kit.__version__}\n")
+    print(f"py-kit-box {py_kit_box.__version__}\n")
 
     # 1. Settings arrive as strings, for example from environment variables.
     #    Convert them strictly: a typo raises instead of becoming a guess.
