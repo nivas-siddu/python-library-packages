@@ -29,7 +29,7 @@ test: ## Run all tests with coverage
 
 check: lint typecheck test ## Everything CI runs, except per-wheel checks
 
-build: ## Build one package: make build PKG=pyutils-kit
+build: ## Build one package: make build PKG=py-kit-box
 	@test -n "$(PKG)" || (echo "usage: make build PKG=<name>" && exit 1)
 	uv build --package $(PKG) --out-dir dist/$(PKG)
 

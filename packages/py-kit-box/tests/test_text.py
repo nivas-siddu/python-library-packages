@@ -1,4 +1,4 @@
-"""Tests for slugify and truncate (src/pyutils_kit/_text.py).
+"""Tests for slugify and truncate (src/py_kit_box/_text.py).
 
 These tests are the contract from DESIGN.md. Both functions accept any text:
 neither raises for bad *data*. API misuse (a bad separator or length, a
@@ -9,7 +9,7 @@ import re
 
 import pytest
 
-from pyutils_kit import slugify, truncate
+from py_kit_box import slugify, truncate
 
 # --- slugify: basics ------------------------------------------------------------------
 

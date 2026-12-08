@@ -12,12 +12,12 @@ python-library-packages/
 ├── uv.lock                 # one lockfile for the whole workspace
 ├── Makefile                # every command you need (run `make`)
 ├── packages/               # one directory per published library
-│   └── pyutils-kit/
+│   └── py-kit-box/
 │       ├── pyproject.toml  # its own name, version, dependencies
 │       ├── README.md       # shown on PyPI
 │       ├── CHANGELOG.md
 │       ├── LICENSE
-│       ├── src/pyutils_kit/
+│       ├── src/py_kit_box/
 │       ├── tests/
 │       └── examples/
 ├── templates/package/      # the template new packages are rendered from
@@ -43,7 +43,7 @@ Requires [uv](https://docs.astral.sh/uv/).
 ```bash
 make install                # create .venv with all packages + dev tools
 make check                  # lint + strict types + tests with coverage (≥90%)
-make verify PKG=pyutils-kit # build the wheel, test it in a clean env
+make verify PKG=py-kit-box # build the wheel, test it in a clean env
 ```
 
 Start a new library:
@@ -56,7 +56,7 @@ make new NAME=pybbox-kit DESC="Bounding-box conversions and geometry for compute
 
 | #   | Package            | Focus                                  | Status                               |
 | --- | ------------------ | -------------------------------------- | ------------------------------------ |
-| 1   | `pyutils-kit`      | Packaging fundamentals, clean APIs     | Scaffolded                           |
+| 1   | `py-kit-box`       | Packaging fundamentals, clean APIs     | Scaffolded                           |
 | 2   | ~~`pylogkit`~~     | Logging, handlers, configuration       | **Name taken on PyPI**, so rename it |
 | 3   | `pyconfig-kit`     | Validation, environment management     | Name available                       |
 | 4   | ~~`pyretry`~~      | Decorators, exceptions, timing         | **Name taken on PyPI**, so rename it |

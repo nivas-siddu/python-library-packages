@@ -11,7 +11,7 @@ from pathlib import PurePath
 from typing import Any, TypeAlias, cast
 from uuid import UUID
 
-from pyutils_kit.exceptions import ConversionError
+from py_kit_box.exceptions import ConversionError
 
 JSONValue: TypeAlias = (
     bool | int | float | str | list["JSONValue"] | dict[str, "JSONValue"] | None

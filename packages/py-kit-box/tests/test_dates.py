@@ -1,4 +1,4 @@
-"""Tests for parse_datetime and format_duration (src/pyutils_kit/_dates.py).
+"""Tests for parse_datetime and format_duration (src/py_kit_box/_dates.py).
 
 These tests are the contract from DESIGN.md. Error rule (DESIGN.md, decision 2):
 bad *data* raises ConversionError; API *misuse* raises a built-in error.
@@ -13,7 +13,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 import pytest
 
-from pyutils_kit import ConversionError, format_duration, parse_datetime
+from py_kit_box import ConversionError, format_duration, parse_datetime
 
 IST = timezone(timedelta(hours=5, minutes=30))
 EST = timezone(timedelta(hours=-5))

@@ -1,14 +1,14 @@
 """Strict conversion of loosely typed values, such as config strings, to bool and int.
 
 Both functions refuse to guess: a value that is not clearly a bool or a whole
-number raises :class:`~pyutils_kit.exceptions.ConversionError` rather than
+number raises :class:`~py_kit_box.exceptions.ConversionError` rather than
 being coerced into a plausible-looking wrong answer.
 """
 
 from enum import Enum
 from typing import Final, overload
 
-from pyutils_kit.exceptions import ConversionError
+from py_kit_box.exceptions import ConversionError
 
 _TRUE_STRINGS: Final = frozenset({"true", "yes", "on", "1"})
 _FALSE_STRINGS: Final = frozenset({"false", "no", "off", "0"})

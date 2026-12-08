@@ -1,4 +1,4 @@
-"""Tests for to_jsonable (src/pyutils_kit/_serialization.py).
+"""Tests for to_jsonable (src/py_kit_box/_serialization.py).
 
 These tests are the contract from DESIGN.md. to_jsonable takes `object`, so
 every input is data: anything it cannot convert raises ConversionError, never
@@ -22,7 +22,7 @@ from typing import Any, assert_type
 
 import pytest
 
-from pyutils_kit import ConversionError, JSONValue, to_jsonable
+from py_kit_box import ConversionError, JSONValue, to_jsonable
 
 IST = timezone(timedelta(hours=5, minutes=30))
 

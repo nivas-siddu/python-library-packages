@@ -1,4 +1,4 @@
-# pyutils-kit: design
+# py-kit-box: design
 
 Status: **agreed for 0.1.0.** Some decisions are still open; see the end of
 this document. This file records *why* the API looks the way it does.
@@ -18,7 +18,7 @@ README.md covers *how* to use it.
 
 ### 1. Import from the top level; modules are private
 
-Users write `from pyutils_kit import slugify`. Implementation modules are
+Users write `from py_kit_box import slugify`. Implementation modules are
 underscored (`_text.py`, `_sizes.py`, ...), and `__init__.py` re-exports the
 public names and lists them in `__all__`.
 
@@ -34,7 +34,7 @@ public names and lists them in `__all__`.
 
 | Cause | Raises | Example |
 | ----- | ------ | ------- |
-| Bad input data | `ConversionError(PyutilsKitError, ValueError)` | `to_int("abc")` |
+| Bad input data | `ConversionError(PyKitBoxError, ValueError)` | `to_int("abc")` |
 | API misuse | built-in `ValueError` / `TypeError` | `truncate(s, max_length=-1)` |
 
 `ConversionError` also inherits `ValueError`, so code that already catches
@@ -65,7 +65,7 @@ boundaries and collapses whitespace. `to_bool` stays as well, because
 Helpers that belong to another package are left out of this one, so that
 package's scope stays whole:
 
-| Left out of pyutils-kit | Belongs to |
+| Left out of py-kit-box | Belongs to |
 | ----------------------- | ---------- |
 | environment and config helpers | `pyconfig-kit` |
 | retry and timing decorators | the retry package |
@@ -74,9 +74,9 @@ package's scope stays whole:
 ## Layout
 
 ```
-src/pyutils_kit/
+src/py_kit_box/
 ├── __init__.py          # the public API: re-exports + __all__
-├── exceptions.py        # public: PyutilsKitError, ConversionError
+├── exceptions.py        # public: PyKitBoxError, ConversionError
 ├── _text.py             # slugify, truncate
 ├── _sizes.py            # format_bytes, parse_bytes
 ├── _dates.py            # parse_datetime, format_duration

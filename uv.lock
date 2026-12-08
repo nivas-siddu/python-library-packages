@@ -9,7 +9,7 @@ resolution-markers = [
 
 [manifest]
 members = [
-    "pyutils-kit",
+    "py-kit-box",
 ]
 
 [manifest.dependency-groups]
@@ -986,9 +986,9 @@ wheels = [
 ]
 
 [[package]]
-name = "pyutils-kit"
+name = "py-kit-box"
 version = "0.1.0"
-source = { editable = "packages/pyutils-kit" }
+source = { editable = "packages/py-kit-box" }
 
 [[package]]
 name = "pywin32-ctypes"

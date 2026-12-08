@@ -1,7 +1,7 @@
 """Scaffold a new library under packages/ from templates/package/.
 
 Usage:
-    uv run python scripts/new_package.py pyutils-kit \
+    uv run python scripts/new_package.py py-kit-box \
         --description "Small, dependency-free utilities for everyday Python."
 
 The script validates the distribution name, refuses names that shadow a

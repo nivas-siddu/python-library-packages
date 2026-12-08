@@ -9,7 +9,7 @@ import re
 from fractions import Fraction
 from typing import Final
 
-from pyutils_kit.exceptions import ConversionError
+from py_kit_box.exceptions import ConversionError
 
 _DECIMAL_UNITS: Final = ("B", "kB", "MB", "GB", "TB", "PB", "EB", "ZB", "YB")
 _BINARY_UNITS: Final = ("B", "KiB", "MiB", "GiB", "TiB", "PiB", "EiB", "ZiB", "YiB")
