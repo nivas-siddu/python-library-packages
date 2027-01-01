@@ -16,10 +16,10 @@ repo_url = "https://github.com/nivas-siddu/python-library-packages"
 [dependency-groups]
 dev = [
     "build>=1.2",
-    "mypy>=1.13",
+    "mypy>=2.5.0",
     "pytest>=8.3",
     "pytest-cov>=6.0",
-    "ruff>=0.8",
+    "ruff>=0.17.8",
     "twine>=6.0",
 ]
 
